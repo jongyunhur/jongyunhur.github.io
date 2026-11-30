@@ -19,6 +19,7 @@ const nav = [
   { href: url('/cv/'), label: 'CV', match: (p: string) => p.startsWith(url('/cv/')) },
 ];
 const canonical = new URL(path, Astro.site);
+const isNotFound = /\/404(\.html|\/)?$/.test(path);
 ---
 <!doctype html>
 <html lang={lang}>
@@ -27,7 +28,7 @@ const canonical = new URL(path, Astro.site);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {!isNotFound && <link rel="canonical" href={canonical} />}
     {alternate && <link rel="alternate" hreflang={alternate.lang} href={new URL(alternate.href, Astro.site)} />}
     <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
     <meta property="og:title" content={fullTitle} />
@@ -47,7 +48,7 @@ const canonical = new URL(path, Astro.site);
     <a class="skip" href="#main">Skip to content</a>
     <header class="site-header">
       <div class="container inner">
-        <a class="brand" href={url('/')}><img src={url('/favicon.svg')} alt="" width="28" height="28" /><span>Jongyun Hur</span></a>
+        <a class="brand" href={url('/')} aria-label="Jongyun Hur — home"><img src={url('/favicon.svg')} alt="" width="28" height="28" /><span>Jongyun Hur</span></a>
         <nav class="nav" aria-label="Main">
           {nav.map((n) => <a href={n.href} aria-current={n.match(path) ? 'page' : undefined}>{n.label}</a>)}
           <button class="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">

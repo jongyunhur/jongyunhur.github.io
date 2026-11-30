@@ -10,6 +10,7 @@ import { T, type Lang } from '../../i18n/reconfig';
 import { facts } from '../../lib/reconfigFacts';
 import provenance from '../../data/reconfig/provenance.json';
 import { url } from '../../lib/url';
+import profile from '../../data/profile.json';
 
 const { lang } = Astro.props as { lang: Lang };
 const t = T[lang];
@@ -17,6 +18,9 @@ const ids = ['problem', 'idea', 'how', 'paper', 'dse', 'build', 'compare', 'limi
 const other = lang === 'en' ? '/ko/projects/reconfig-systolic/' : '/projects/reconfig-systolic/';
 const repo = 'https://github.com/jongyunhur/gaudi-mme-sim';
 const blob = (p: string) => `${repo}/blob/main/${p}`;
+// The research repository is private: do not send visitors to GitHub 404 pages; offer an access request instead.
+const repoPublic = false;
+const request = `mailto:${profile.email}?subject=${encodeURIComponent('Access request: gaudi-mme-sim')}`;
 ---
 <Base title={t.title} description={t.metaDescription} lang={lang} alternate={{ lang: lang === 'en' ? 'ko' : 'en', href: url(other) }} image="/projects/reconfig-systolic/comb-light.webp">
   <div class="rc">
@@ -29,10 +33,10 @@ const blob = (p: string) => `${repo}/blob/main/${p}`;
           <dl class="meta">{t.meta.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
           <div class="cta">
             <a class="button button-primary" href="#problem">{t.cta.explore} ↓</a>
-            <a class="button" href={repo}>{t.cta.code}</a>
+            {repoPublic ? <a class="button" href={repo}>{t.cta.code}</a> : <a class="button" href={request}>{t.cta.request}</a>}
             <a class="button" href={url(other)} hreflang={lang === 'en' ? 'ko' : 'en'}>{lang === 'en' ? t.cta.ko : t.cta.en}</a>
           </div>
-          <p class="muted small codenote">{t.cta.code}: {t.cta.codeNote}</p>
+          {!repoPublic && <p class="muted small codenote">{t.cta.code}: {t.cta.codeNote}</p>}
         </div>
         <div class="hero-art" aria-hidden="true">
           <svg viewBox="0 0 250 140" class="morph">
@@ -116,9 +120,8 @@ const blob = (p: string) => `${repo}/blob/main/${p}`;
     <section class="chapter container more">
       <h2>{t.s9.title}</h2>
       <div class="links">
-        <a class="card" href={blob('FINAL.md')}>{t.s9.report} →</a>
-        <a class="card" href={blob('hwdesign/DESIGN.md')}>{t.s9.design} →</a>
-        <a class="card" href={`${repo}/tree/main/reports`}>{t.s9.reports} →</a>
+        {[[t.s9.report, blob('FINAL.md')], [t.s9.design, blob('hwdesign/DESIGN.md')], [t.s9.reports, `${repo}/tree/main/reports`]].map(([name, href]) =>
+          repoPublic ? <a class="card" href={href}>{name} →</a> : <div class="card"><span>{name}</span><small class="muted">{t.s9.onRequest}</small></div>)}
       </div>
       <p class="muted small prov">{t.provenance} <code>{provenance.repository}@{provenance.commit.slice(0, 7)}</code>, {Object.keys(provenance.sources).length} source files.</p>
     </section>
@@ -178,7 +181,8 @@ const blob = (p: string) => `${repo}/blob/main/${p}`;
   .fixes li::before { content: ''; position: absolute; left: -6px; top: 6px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
   .fixes span { color: var(--text-2); }
   .links { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-  .links a { padding: 16px 18px; text-decoration: none; font-weight: 620; color: var(--text); }
+  .links a, .links div { padding: 16px 18px; text-decoration: none; font-weight: 620; color: var(--text); }
+  .links div { display: grid; gap: 2px; } .links small { font-weight: 450; }
   .prov { margin-top: 16px; }
   @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; } .hero-art { display: none; } .stats { grid-template-columns: repeat(2, 1fr); } .steps { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 640px) { .stats, .steps, .two, .links { grid-template-columns: 1fr; } .rc { --gap: 56px; } }

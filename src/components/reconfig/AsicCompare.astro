@@ -55,7 +55,7 @@ const pd = placement.designs as Record<string, { die_um: number[] }>;
   .asic-ctrl .button { padding: 0.38rem 0.75rem; font-size: 0.85rem; }
   .asic-ctrl .button[aria-pressed="true"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
   .bars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-  :global(.asic .metric h4) { font-size: 0.9rem; margin: 0 0 8px; color: var(--text-2); font-weight: 650; }
+  :global(.asic .metric h3) { font-size: 0.9rem; margin: 0 0 8px; color: var(--text-2); font-weight: 650; }
   :global(.asic .brow) { display: grid; grid-template-columns: 96px 1fr; gap: 2px 8px; align-items: center; margin-bottom: 10px; font-size: 0.85rem; }
   :global(.asic .btrack) { height: 18px; }
   :global(.asic .bfill) { height: 100%; border-radius: 0 4px 4px 0; }
@@ -82,7 +82,7 @@ const pd = placement.designs as Record<string, { die_um: number[] }>;
       const metric = (key: string, title: string, digits: number) => {
         const max = Math.max(...rows.map((r: any) => r[key]));
         const base = rows[0][key];
-        return `<div class="metric"><h4>${title}</h4>${rows.map((r: any) => {
+        return `<div class="metric"><h3>${title}</h3>${rows.map((r: any) => {
           const w = (r[key] / max) * 100;
           const rel = r.variant === 'baseline' ? '' : ` (×${(r[key] / base).toFixed(2)})`;
           return `<div class="brow"><span>${L.names[r.variant]}</span><div class="btrack"><div class="bfill" style="width:${w}%;background:${color[r.variant]}"></div></div><span class="bval">${r[key].toLocaleString('en-US', { maximumFractionDigits: digits })}${rel}</span></div>`;

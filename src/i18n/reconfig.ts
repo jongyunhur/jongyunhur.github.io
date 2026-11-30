@@ -21,7 +21,7 @@ export const T = {
     heroSub: 'I built the whole chain to find out: a cycle-level simulator compared against published Gaudi-2 measurements, a register-level model of a reshapeable array, Verilog that matches the model cycle by cycle, and a routed chip layout that passes design-rule and layout-vs-schematic checks.',
     meta: [['Period', 'Nov – Dec 2026'], ['Role', 'Individual research'], ['Status', 'Simulator and open-source ASIC flow; no silicon']],
     disclaimer: 'Independent research, not affiliated with Intel. Gaudi is a trademark of Intel. Intel has not published the MME internals, so the array, the reconfiguration circuit and the timing model here are my own design and assumptions.',
-    cta: { explore: 'Start the tour', code: 'Code (GitHub)', codeNote: 'private repository — access on request', ko: '한국어로 보기', en: 'View in English' },
+    cta: { explore: 'Start the tour', code: 'Code (GitHub)', codeNote: 'private repository — access on request', request: 'Request code access', ko: '한국어로 보기', en: 'View in English' },
     stats: (v: Facts) => [
       [String(v.configs), 'array shapes from one set of 8 blocks'],
       [`${v.outputs}/${v.outputs}`, 'outputs of the web demo equal the C++ register model'],
@@ -156,7 +156,7 @@ export const T = {
         ['Timing', 'Input paths violated hold timing because the flow only repaired setup. Added hold repair: 0 violations.'],
       ],
     },
-    s9: { title: 'Read more', report: 'Final summary (FINAL.md)', design: 'Hardware design notes', reports: 'All experiment reports' },
+    s9: { title: 'Read more', report: 'Final summary (FINAL.md)', design: 'Hardware design notes', reports: 'All experiment reports', onRequest: 'in the private repository — available on request' },
     provenance: 'Every number on this page is generated from the project\'s result files by an export script that records each source file and its hash.',
   },
   ko: {
@@ -167,7 +167,7 @@ export const T = {
     heroSub: '이 질문에 답하려고 전 과정을 직접 만들었습니다. 공개된 Gaudi-2 측정과 비교한 사이클 수준 시뮬레이터, 모양을 바꾸는 배열의 레지스터 수준 모델, 그 모델과 사이클 단위로 같은 Verilog, 그리고 설계 규칙 검사와 회로 대조 검사를 통과한 배치·배선 레이아웃까지입니다.',
     meta: [['기간', '2026년 11월 – 12월'], ['역할', '개인 연구'], ['상태', '시뮬레이터와 공개 도구 ASIC 흐름, 실제 칩 제작 없음']],
     disclaimer: 'Intel과 무관한 독립 연구입니다. Gaudi는 Intel의 상표입니다. Intel은 MME 내부를 공개하지 않았으므로, 여기의 배열·재구성 회로·타이밍 모델은 모두 제 설계와 가정입니다.',
-    cta: { explore: '둘러보기 시작', code: '코드 (GitHub)', codeNote: '비공개 저장소, 요청 시 공개', ko: '한국어로 보기', en: 'View in English' },
+    cta: { explore: '둘러보기 시작', code: '코드 (GitHub)', codeNote: '비공개 저장소, 요청 시 공개', request: '코드 열람 요청', ko: '한국어로 보기', en: 'View in English' },
     stats: (v: Facts) => [
       [String(v.configs), '블록 8개로 만드는 배열 모양'],
       [`${v.outputs}/${v.outputs}`, '웹 데모 출력이 C++ 레지스터 모델과 일치'],
@@ -302,7 +302,7 @@ export const T = {
         ['타이밍', '흐름이 setup만 수리해 입력 경로에 hold 위반이 있었습니다. hold 수리를 넣어 위반 0.'],
       ],
     },
-    s9: { title: '더 읽기', report: '최종 정리 (FINAL.md)', design: '하드웨어 설계 문서', reports: '실험 보고서 전체' },
+    s9: { title: '더 읽기', report: '최종 정리 (FINAL.md)', design: '하드웨어 설계 문서', reports: '실험 보고서 전체', onRequest: '비공개 저장소 문서, 요청 시 제공' },
     provenance: '이 페이지의 모든 숫자는 내보내기 스크립트가 프로젝트 결과 파일에서 만들며, 각 원천 파일과 해시를 기록합니다.',
   },
 } as const;
