@@ -1,0 +1,69 @@
+---
+import Base from '../layouts/Base.astro';
+import Entries from '../components/Entries.astro';
+import Publications from '../components/Publications.astro';
+import profile from '../data/profile.json';
+import { projects } from '../data/projects';
+import { url } from '../lib/url';
+const featured = projects.filter((p) => p.featured);
+---
+<Base title="About">
+  <section class="container about">
+    <div class="about-grid">
+      <div>
+        <p class="eyebrow">Computer architecture · HW–SW co-design</p>
+        <h1>Jongyun Hur</h1>
+        <p class="lede">My primary research interest lies in <strong>computer architecture</strong> and <strong>hardware-software co-design</strong> for emerging computing systems. I enjoy exploring how hardware and software work together to create next-generation architectures and hardware accelerators. My goal is to enhance system efficiency and minimize energy consumption through effective hardware-software optimization.</p>
+        <p class="muted">{profile.location}</p>
+        <div class="contact">
+          <a class="button" href={`mailto:${profile.email}`}>{profile.email}</a>
+          <a class="button" href={`mailto:${profile.university_email}`}>{profile.university_email}</a>
+          <a class="button" href={profile.github}>GitHub</a>
+          <a class="button" href={profile.linkedin}>LinkedIn</a>
+        </div>
+      </div>
+      <picture>
+        <source type="image/webp" srcset={`${url('/assets/img/jongyun-hur-portrait-480.webp')} 480w, ${url('/assets/img/jongyun-hur-portrait-800.webp')} 800w`} sizes="(max-width: 720px) 40vw, 220px" />
+        <img class="portrait" src={url('/assets/img/jongyun-hur-portrait.jpg')} alt="Portrait of Jongyun Hur" width="800" height="1015" fetchpriority="high" />
+      </picture>
+    </div>
+  </section>
+
+  {featured.length > 0 && (
+    <section class="container section">
+      <h2>Featured project</h2>
+      {featured.map((p) => (
+        <a class="card feature" href={url(`/projects/${p.slug}/`)}>
+          <div class="feature-text">
+            <span class="chip">Interactive</span>
+            <h3>{p.title}</h3>
+            <p class="muted">{p.summary}</p>
+            <span class="feature-cta">Explore the project →</span>
+          </div>
+          {p.image && <img src={url(p.image)} alt="Placement map of the routed reconfigurable array" loading="lazy" width="560" height="560" />}
+        </a>
+      ))}
+    </section>
+  )}
+
+  <section class="container section" id="education"><h2>Education</h2><Entries entries={profile.education} /></section>
+  <section class="container section" id="publications"><h2>Publications</h2><Publications publications={profile.publications} /></section>
+  <section class="container section" id="experience"><h2>Experience</h2><Entries entries={profile.experience} /></section>
+  <section class="container section" id="awards"><h2>Awards</h2><Entries entries={profile.awards} /></section>
+</Base>
+
+<style>
+  .about { padding: 56px 0 16px; }
+  .about-grid { display: grid; grid-template-columns: 1fr 220px; gap: 40px; align-items: start; }
+  .lede { font-size: 1.12rem; color: var(--text-2); max-width: 62ch; }
+  .contact { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .portrait { border-radius: 18px; border: 1px solid var(--border); width: 220px; }
+  @media (max-width: 720px) { .about-grid { grid-template-columns: 1fr; } .portrait { width: 150px; grid-row: 1; } picture { order: -1; } }
+  .feature { display: grid; grid-template-columns: 1.6fr 1fr; gap: 24px; padding: 24px; text-decoration: none; color: inherit; align-items: center; transition: transform .15s ease; }
+  .feature:hover { transform: translateY(-2px); }
+  .feature h3 { font-size: 1.4rem; margin: 12px 0 8px; }
+  .feature img { border-radius: 12px; border: 1px solid var(--border); aspect-ratio: 1; object-fit: cover; max-width: 320px; justify-self: end; }
+  .feature-cta { font-weight: 650; color: var(--link); }
+  @media (max-width: 720px) { .feature { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { .feature { transition: none; } .feature:hover { transform: none; } }
+</style>

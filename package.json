@@ -1,6 +1,27 @@
 {
+  "name": "newpage",
+  "type": "module",
+  "version": "0.0.1",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "test": "node scripts/test-systolic.mjs && node scripts/test-fabric.mjs",
+    "check": "astro check",
+    "ci": "npm run test && npm run check && astro build"
+  },
+  "dependencies": {
+    "astro": "6.4.8",
+    "d3": "7.9.0"
+  },
   "devDependencies": {
-    "@shopify/prettier-plugin-liquid": "1.4.0",
-    "prettier": "3.1.1"
+    "@astrojs/check": "0.9.12",
+    "@types/d3": "7.4.3",
+    "@types/node": "22.20.7",
+    "typescript": "6.0.3"
   }
 }

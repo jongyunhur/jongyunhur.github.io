@@ -1,0 +1,205 @@
+---
+import Base from '../../layouts/Base.astro';
+import UtilWidget from './UtilWidget.astro';
+import FabricWidget from './FabricWidget.astro';
+import SystolicPlayer from './SystolicPlayer.astro';
+import PaperCharts from './PaperCharts.astro';
+import BandwidthChart from './BandwidthChart.astro';
+import AsicCompare from './AsicCompare.astro';
+import { T, type Lang } from '../../i18n/reconfig';
+import { facts } from '../../lib/reconfigFacts';
+import provenance from '../../data/reconfig/provenance.json';
+import { url } from '../../lib/url';
+
+const { lang } = Astro.props as { lang: Lang };
+const t = T[lang];
+const ids = ['problem', 'idea', 'how', 'paper', 'dse', 'build', 'compare', 'limits'];
+const other = lang === 'en' ? '/ko/projects/reconfig-systolic/' : '/projects/reconfig-systolic/';
+const repo = 'https://github.com/jongyunhur/gaudi-mme-sim';
+const blob = (p: string) => `${repo}/blob/main/${p}`;
+---
+<Base title={t.title} description={t.metaDescription} lang={lang} alternate={{ lang: lang === 'en' ? 'ko' : 'en', href: url(other) }} image="/projects/reconfig-systolic/comb-light.webp">
+  <div class="rc">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <p class="eyebrow">{t.eyebrow}</p>
+          <h1>{t.heroLine}</h1>
+          <p class="hero-sub">{t.heroSub}</p>
+          <dl class="meta">{t.meta.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+          <div class="cta">
+            <a class="button button-primary" href="#problem">{t.cta.explore} ↓</a>
+            <a class="button" href={repo}>{t.cta.code}</a>
+            <a class="button" href={url(other)} hreflang={lang === 'en' ? 'ko' : 'en'}>{lang === 'en' ? t.cta.ko : t.cta.en}</a>
+          </div>
+          <p class="muted small codenote">{t.cta.code}: {t.cta.codeNote}</p>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <svg viewBox="0 0 250 140" class="morph">
+            {[0, 1].map((r) => [0, 1, 2, 3].map((c) => (
+              <rect class={`b b${r}${c}`} x={6 + c * 60 + (c >= 2 ? 6 : 0)} y={8 + r * 62} width="54" height="56" rx="8" />
+            )))}
+          </svg>
+        </div>
+      </div>
+      <div class="container stats">
+        {t.stats(facts).map(([n, l]) => <div class="stat card"><b>{n}</b><span>{l}</span></div>)}
+      </div>
+      <div class="container"><p class="disclaimer small">{t.disclaimer}</p></div>
+    </section>
+
+    <nav class="toc" aria-label="Chapters">
+      <div class="container toc-inner">
+        {t.toc.map((name, i) => <a href={`#${ids[i]}`} data-toc={ids[i]}><span>{String(i + 1).padStart(2, '0')}</span>{name}</a>)}
+      </div>
+      <div class="progress"><i></i></div>
+    </nav>
+
+    <section id="problem" class="chapter container">
+      <p class="kicker">{t.s1.kicker}</p><h2>{t.s1.title}</h2>
+      <p class="lead">{t.s1.lead}</p><p>{t.s1.try}</p>
+      <UtilWidget lang={lang} />
+    </section>
+
+    <section id="idea" class="chapter container">
+      <p class="kicker">{t.s2.kicker}</p><h2>{t.s2.title}</h2>
+      <p class="lead">{t.s2.lead(facts)}</p>
+      <FabricWidget lang={lang} />
+    </section>
+
+    <section id="how" class="chapter container">
+      <p class="kicker">{t.s3.kicker}</p><h2>{t.s3.title}</h2>
+      <p class="lead">{t.s3.lead}</p>
+      <SystolicPlayer lang={lang} />
+      <p class="after">{t.s3.collisionLead}</p>
+    </section>
+
+    <section id="paper" class="chapter container">
+      <p class="kicker">{t.s4.kicker}</p><h2>{t.s4.title}</h2>
+      <p class="lead">{t.s4.lead}</p>
+      <PaperCharts lang={lang} />
+      <p class="callout">{t.s4.honest}</p>
+    </section>
+
+    <section id="dse" class="chapter container">
+      <p class="kicker">{t.s5.kicker}</p><h2>{t.s5.title}</h2>
+      <p class="lead">{t.s5.lead(facts)}</p>
+      <BandwidthChart lang={lang} />
+    </section>
+
+    <section id="build" class="chapter container">
+      <p class="kicker">{t.s6.kicker}</p><h2>{t.s6.title}</h2>
+      <p class="lead">{t.s6.lead}</p>
+      <ol class="steps">
+        {t.s6.steps.map(([h, d], i) => <li class="card"><span class="num">{i + 1}</span><div><b>{h}</b><p class="muted small">{d}</p></div></li>)}
+      </ol>
+      <ul class="badges">{t.s6.badges(facts).map((b) => <li><span class="ok" aria-hidden="true">✓</span>{b}</li>)}</ul>
+    </section>
+
+    <section id="compare" class="chapter container">
+      <p class="kicker">{t.s7.kicker}</p><h2>{t.s7.title}</h2>
+      <p class="lead">{t.s7.lead(facts)}</p>
+      <AsicCompare lang={lang} />
+      <p class="muted small">{t.s7.note(facts)}</p>
+    </section>
+
+    <section id="limits" class="chapter container">
+      <p class="kicker">{t.s8.kicker}</p><h2>{t.s8.title}</h2>
+      <div class="two">
+        <div class="card col"><h3><span class="ok" aria-hidden="true">✓</span> {t.s8.verified}</h3><ul>{t.s8.v(facts).map((x) => <li>{x}</li>)}</ul></div>
+        <div class="card col"><h3><span class="no" aria-hidden="true">✕</span> {t.s8.notVerified}</h3><ul>{t.s8.n.map((x) => <li>{x}</li>)}</ul></div>
+      </div>
+      <h3 class="fixes-h">{t.s8.fixesTitle}</h3>
+      <ol class="fixes">{t.s8.fixes(facts).map(([a, b]) => <li><b>{a}</b><span>{b}</span></li>)}</ol>
+    </section>
+
+    <section class="chapter container more">
+      <h2>{t.s9.title}</h2>
+      <div class="links">
+        <a class="card" href={blob('FINAL.md')}>{t.s9.report} →</a>
+        <a class="card" href={blob('hwdesign/DESIGN.md')}>{t.s9.design} →</a>
+        <a class="card" href={`${repo}/tree/main/reports`}>{t.s9.reports} →</a>
+      </div>
+      <p class="muted small prov">{t.provenance} <code>{provenance.repository}@{provenance.commit.slice(0, 7)}</code>, {Object.keys(provenance.sources).length} source files.</p>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .rc { --gap: 72px; }
+  .hero { padding: 48px 0 8px; background: radial-gradient(1200px 400px at 80% -10%, var(--accent-soft), transparent 70%); }
+  .hero-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 40px; align-items: center; }
+  .hero h1 { font-size: clamp(2.1rem, 5vw, 3.4rem); }
+  .hero-sub { font-size: 1.12rem; color: var(--text-2); max-width: 62ch; }
+  .meta { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 18px 0; }
+  .meta dt { font-size: 0.75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--text-3); }
+  .meta dd { margin: 0; font-weight: 600; }
+  .cta { display: flex; flex-wrap: wrap; gap: 8px; }
+  .codenote { margin-top: 8px; }
+  .hero-art svg { width: 100%; max-width: 420px; display: block; margin-inline: auto; }
+  .b { fill: var(--neutral-mark); opacity: .35; animation: cfg 12s infinite; }
+  .b00, .b01, .b10, .b11 { animation-name: cfgA; } .b02, .b03, .b12, .b13 { animation-name: cfgB; }
+  @keyframes cfgA { 0%, 22% { fill: var(--series-1); opacity: 1; } 25%, 47% { fill: var(--series-1); opacity: 1; } 50%, 72% { fill: var(--series-1); opacity: 1; } 75%, 100% { fill: var(--series-1); opacity: 1; } }
+  @keyframes cfgB { 0%, 22% { fill: var(--series-2); opacity: 1; } 25%, 47% { fill: var(--series-1); opacity: 1; } 50%, 72% { fill: var(--neutral-mark); opacity: .35; } 75%, 100% { fill: var(--series-2); opacity: 1; } }
+  .b10, .b11 { animation-name: cfgC; }
+  @keyframes cfgC { 0%, 22% { fill: var(--series-1); opacity: 1; } 25%, 47% { fill: var(--series-1); opacity: 1; } 50%, 72% { fill: var(--series-1); opacity: 1; } 75%, 100% { fill: var(--neutral-mark); opacity: .35; } }
+  .b12, .b13 { animation-name: cfgD; }
+  @keyframes cfgD { 0%, 22% { fill: var(--series-2); opacity: 1; } 25%, 47% { fill: var(--series-1); opacity: 1; } 50%, 72% { fill: var(--neutral-mark); opacity: .35; } 75%, 100% { fill: var(--neutral-mark); opacity: .35; } }
+  @media (prefers-reduced-motion: reduce) { .b { animation: none; } .b00, .b01, .b10, .b11 { fill: var(--series-1); opacity: 1; } .b02, .b03, .b12, .b13 { fill: var(--series-2); opacity: 1; } }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 36px; }
+  .stat { padding: 16px 18px; display: grid; gap: 4px; }
+  .stat b { font-size: 1.9rem; font-weight: 760; letter-spacing: -0.02em; color: var(--accent); }
+  .stat span { color: var(--text-2); font-size: 0.88rem; line-height: 1.4; }
+  .disclaimer { color: var(--text-3); margin-top: 18px; max-width: 90ch; }
+  .toc { position: sticky; top: 60px; z-index: 40; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); margin-top: 28px; }
+  .toc-inner { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; padding: 8px 0; }
+  .toc-inner::-webkit-scrollbar { display: none; }
+  .toc a { flex: none; display: inline-flex; gap: 6px; align-items: baseline; padding: 6px 10px; border-radius: 8px; font-size: 0.85rem; color: var(--text-2); text-decoration: none; white-space: nowrap; }
+  .toc a span { font: 600 0.72rem var(--mono); color: var(--text-3); }
+  .toc a.active { background: var(--surface-2); color: var(--text); }
+  .progress { height: 2px; background: transparent; } .progress i { display: block; height: 100%; width: 0; background: var(--accent); }
+  .chapter { padding-top: var(--gap); }
+  .kicker { font: 650 0.8rem var(--mono); color: var(--accent); letter-spacing: .04em; margin-bottom: 8px; }
+  .lead { font-size: 1.08rem; color: var(--text-2); max-width: 72ch; }
+  .after { margin-top: 18px; color: var(--text-2); max-width: 72ch; }
+  .callout { margin-top: 16px; padding: 12px 16px; border-left: 3px solid var(--warning); background: var(--surface); border-radius: 8px; color: var(--text-2); }
+  .steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .steps li { display: flex; gap: 12px; padding: 16px; }
+  .num { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--surface); font-weight: 700; font-size: 0.85rem; }
+  .steps p { margin: 4px 0 0; }
+  .badges { list-style: none; padding: 0; margin: 18px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .badges li { display: inline-flex; gap: 8px; align-items: center; padding: 6px 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); font-size: 0.88rem; font-weight: 560; }
+  .ok { color: var(--good); font-weight: 800; } .no { color: var(--critical); font-weight: 800; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .col { padding: 18px 20px; } .col ul { margin: 0; padding-left: 1.1rem; color: var(--text-2); } .col li + li { margin-top: 6px; }
+  .fixes-h { margin-top: 28px; }
+  .fixes { list-style: none; padding: 0; margin: 0; border-left: 2px solid var(--border); }
+  .fixes li { position: relative; padding: 0 0 14px 20px; display: grid; gap: 2px; }
+  .fixes li::before { content: ''; position: absolute; left: -6px; top: 6px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+  .fixes span { color: var(--text-2); }
+  .links { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .links a { padding: 16px 18px; text-decoration: none; font-weight: 620; color: var(--text); }
+  .prov { margin-top: 16px; }
+  @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; } .hero-art { display: none; } .stats { grid-template-columns: repeat(2, 1fr); } .steps { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 640px) { .stats, .steps, .two, .links { grid-template-columns: 1fr; } .rc { --gap: 56px; } }
+</style>
+
+<script>
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-toc]')];
+  const secs = links.map((a) => document.getElementById(a.dataset.toc!)!).filter(Boolean);
+  const bar = document.querySelector<HTMLElement>('.progress i');
+  const onScroll = () => {
+    const y = window.scrollY + 140;
+    let cur = secs[0]?.id;
+    for (const s of secs) if (s.offsetTop <= y) cur = s.id;
+    for (const a of links) {
+      const on = a.dataset.toc === cur;
+      a.classList.toggle('active', on);
+      if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    }
+    const h = document.documentElement.scrollHeight - window.innerHeight;
+    if (bar) bar.style.width = `${Math.min(100, (window.scrollY / Math.max(1, h)) * 100)}%`;
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+</script>

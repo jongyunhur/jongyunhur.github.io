@@ -1,0 +1,162 @@
+---
+// Section 3: cycle-by-cycle 4x4 output-stationary array (JavaScript port of the C++ register model).
+import { T, type Lang } from '../../i18n/reconfig';
+import { facts } from '../../lib/reconfigFacts';
+const { lang } = Astro.props as { lang: Lang };
+const t = T[lang].s3;
+const labels = {
+  cycle: t.cycle, play: t.play, pause: t.pause, tile: [t.tile(0), t.tile(1)],
+  mac: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16].map((n) => t.explainMac(n)),
+  load: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16].map((n) => t.explainLoad(n)),
+  exit: [1, 2, 3, 4].map((n) => t.explainExit(n)),
+  idle: t.explainIdle,
+  done: t.done(facts.finish),
+  collided: t.collided(9999, 8888),
+};
+---
+<div class="sys card" data-labels={JSON.stringify(labels)}>
+  <div class="sys-top">
+    <div class="seg" role="group">
+      <button type="button" class="button" data-scn="normal" aria-pressed="true">{t.normal}</button>
+      <button type="button" class="button" data-scn="collision" aria-pressed="false">{t.collision}</button>
+    </div>
+    <div class="ctrl">
+      <button type="button" class="button" data-act="back" aria-label={t.back}>◀</button>
+      <button type="button" class="button button-primary" data-act="play">{t.play}</button>
+      <button type="button" class="button" data-act="step" aria-label={t.step}>▶</button>
+      <button type="button" class="button" data-act="reset">{t.reset}</button>
+    </div>
+  </div>
+  <div class="sys-body">
+    <div class="sys-grid-wrap">
+      <div class="exits" aria-hidden="true"></div>
+      <div class="sys-grid"></div>
+      <div class="tiles small"><span><i class="sw t0"></i>{t.tile(0)}</span><span><i class="sw t1"></i>{t.tile(1)}</span></div>
+    </div>
+    <div class="sys-side">
+      <div class="cycle"><span class="muted small">{t.cycle}</span><b data-cycle>0</b></div>
+      <p class="narr" aria-live="polite"></p>
+      <div class="muted small">{t.outputs}</div>
+      <ol class="outlist"></ol>
+    </div>
+  </div>
+  <p class="muted small proof">{t.proof(facts)}</p>
+</div>
+
+<style>
+  .sys { padding: 20px; }
+  .sys-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+  .seg, .ctrl { display: flex; gap: 6px; flex-wrap: wrap; }
+  .seg .button[aria-pressed="true"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+  .sys-body { display: grid; grid-template-columns: auto 1fr; gap: 24px; align-items: start; }
+  .sys-grid-wrap { display: grid; gap: 8px; }
+  .exits { display: grid; grid-template-columns: repeat(4, 64px); gap: 6px; height: 30px; }
+  .exits :global(span) { display: grid; place-items: center; font: 700 0.85rem var(--mono); border-radius: 8px; color: var(--surface); animation: sys-up .5s ease; }
+  @keyframes -global-sys-up { from { transform: translateY(14px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .sys-grid { display: grid; grid-template-columns: repeat(4, 64px); grid-auto-rows: 64px; gap: 6px; }
+  .sys-grid :global(.pe) { position: relative; border-radius: 10px; background: var(--surface-2); border: 2px solid transparent; display: grid; place-items: center;
+    font: 650 1rem var(--mono); color: var(--text); transition: border-color .15s, background .15s; }
+  .sys-grid :global(.pe .ops) { position: absolute; top: 3px; left: 5px; font-size: 0.62rem; color: var(--text-3); font-weight: 500; }
+  .sys-grid :global(.pe .dr) { position: absolute; bottom: 3px; right: 4px; font-size: 0.62rem; padding: 1px 4px; border-radius: 5px; color: var(--surface); }
+  .sys-grid :global(.pe.bad) { background: color-mix(in srgb, var(--critical) 25%, var(--surface-2)); border-color: var(--critical); }
+  .tiles { display: flex; gap: 14px; color: var(--text-2); }
+  .tiles span { display: inline-flex; gap: 6px; align-items: center; }
+  .sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+  .sw.t0 { background: var(--series-1); } .sw.t1 { background: var(--series-2); }
+  .cycle { display: flex; align-items: baseline; gap: 10px; }
+  .cycle b { font: 750 2.2rem var(--mono); }
+  .narr { min-height: 4.8em; margin: 6px 0 10px; }
+  .outlist { margin: 6px 0 0; padding-left: 0; list-style-position: inside; font: 0.8rem var(--mono); color: var(--text-2); max-height: 150px; overflow: auto; columns: 2; }
+  .proof { margin-top: 14px; }
+  @media (max-width: 640px) {
+    .sys-body { grid-template-columns: 1fr; }
+    .exits, .sys-grid { grid-template-columns: repeat(4, 56px); } .sys-grid { grid-auto-rows: 56px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .exits :global(span) { animation: none; } .sys-grid :global(.pe) { transition: none; } }
+</style>
+
+<script>
+  import demo from '../../data/reconfig/systolic_demo.json';
+  import { simulate } from '../../lib/systolic.js';
+  import { cssVar } from '../../lib/tooltip';
+
+  for (const root of document.querySelectorAll<HTMLElement>('.sys')) {
+    const L = JSON.parse(root.dataset.labels!);
+    const runs = {
+      normal: simulate(demo.array.H, demo.array.W, demo.normal.tiles),
+      collision: simulate(demo.array.H, demo.array.W, demo.collision.tiles),
+    };
+    let scn: 'normal' | 'collision' = 'normal';
+    let k = 0;
+    let timer: number | undefined;
+    const grid = root.querySelector<HTMLElement>('.sys-grid')!;
+    const exitsEl = root.querySelector<HTMLElement>('.exits')!;
+    const cells: HTMLElement[] = [];
+    for (let i = 0; i < 16; i++) {
+      const c = document.createElement('div');
+      c.className = 'pe';
+      c.setAttribute('role', 'img');
+      grid.appendChild(c);
+      cells.push(c);
+    }
+    const playBtn = root.querySelector<HTMLButtonElement>('[data-act="play"]')!;
+    const tileColor = (id: number | undefined) => (id === 1 ? cssVar('--series-2') : cssVar('--series-1'));
+    const render = () => {
+      const run = runs[scn];
+      const snap = run.snapshots[Math.min(k, run.snapshots.length - 1)];
+      root.querySelector('[data-cycle]')!.textContent = String(snap.cycle);
+      const bad = run.collision && snap.cycle === run.collision.cycle ? run.collision.pe : -1;
+      snap.acc.forEach((v, i) => {
+        const c = cells[i];
+        const A = snap.ai[i], B = snap.bi[i], D = snap.d[i];
+        c.className = 'pe' + (i === bad ? ' bad' : '');
+        c.style.borderColor = snap.mac[i] && i !== bad ? tileColor(A.tile) : '';
+        const shown = snap.load[i] ? '→' : snap.accTile[i] >= 0 && v !== 0 ? String(v) : '';
+        c.innerHTML = `${A.v && B.v ? `<span class="ops">${A.x}×${B.x}</span>` : ''}${shown}${D.v ? `<span class="dr" style="background:${tileColor(D.tile)}">${D.val}</span>` : ''}`;
+        c.setAttribute('aria-label', `PE ${Math.floor(i / 4)},${i % 4}: ${A.v && B.v ? `${A.x}×${B.x}, ` : ''}sum ${v}${D.v ? `, output ${D.val}` : ''}`);
+      });
+      exitsEl.innerHTML = '';
+      for (let x = 0; x < 4; x++) {
+        const e = snap.exits.find((q: number[]) => q[1] === x);
+        const s = document.createElement('span');
+        if (e) { s.textContent = String(e[5]); s.style.background = tileColor(e[2]); }
+        exitsEl.appendChild(s);
+      }
+      const nMac = snap.mac.filter(Boolean).length, nLoad = snap.load.filter(Boolean).length, nExit = snap.exits.length;
+      let text = [nMac ? L.mac[nMac - 1] : '', nLoad ? L.load[nLoad - 1] : '', nExit ? L.exit[nExit - 1] : ''].filter(Boolean).join(' ') || L.idle;
+      if (bad >= 0 && run.collision) text = L.collided.replace('9999', String(run.collision.pe)).replace('8888', String(run.collision.cycle));
+      else if (k >= run.snapshots.length - 1 && !run.collision) text += ' ' + L.done;
+      root.querySelector('.narr')!.textContent = text;
+      const outs = run.exits.filter((e) => e[0] <= snap.cycle);
+      root.querySelector('.outlist')!.innerHTML = outs.map((e) => `<li>c${e[0]} · ${L.tile[e[2]]} (${e[3]},${e[4]}) = ${e[5]}</li>`).join('');
+    };
+    const stop = () => { if (timer) { clearInterval(timer); timer = undefined; } playBtn.textContent = L.play; };
+    const step = (d: number) => {
+      const n = runs[scn].snapshots.length;
+      k = Math.max(0, Math.min(n - 1, k + d));
+      render();
+      if (k >= n - 1) stop();
+    };
+    playBtn.addEventListener('click', () => {
+      if (timer) return stop();
+      if (k >= runs[scn].snapshots.length - 1) k = 0;
+      playBtn.textContent = L.pause;
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      timer = window.setInterval(() => step(1), reduce ? 1400 : 750);
+    });
+    root.querySelector('[data-act="step"]')!.addEventListener('click', () => { stop(); step(1); });
+    root.querySelector('[data-act="back"]')!.addEventListener('click', () => { stop(); step(-1); });
+    root.querySelector('[data-act="reset"]')!.addEventListener('click', () => { stop(); k = 0; render(); });
+    root.querySelectorAll<HTMLButtonElement>('[data-scn]').forEach((b) =>
+      b.addEventListener('click', () => {
+        stop();
+        scn = b.dataset.scn as typeof scn;
+        k = 0;
+        root.querySelectorAll('[data-scn]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        render();
+      }),
+    );
+    window.addEventListener('themechange', () => requestAnimationFrame(render));
+    render();
+  }
+</script>

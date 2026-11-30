@@ -1,0 +1,116 @@
+{
+ "points": [
+  {
+   "chart": "left",
+   "in_len": 100.0,
+   "out_len": 25.0,
+   "paper_prefill_ms_r1": 293.4,
+   "paper_decode_ms": 209.6,
+   "sim_prefill_ms": 249.301,
+   "sim_decode_ms": 229.002,
+   "ratio_prefill_r1": 0.8496977206239604,
+   "ratio_decode": 1.0925679055145527
+  },
+  {
+   "chart": "left",
+   "in_len": 100.0,
+   "out_len": 50.0,
+   "paper_prefill_ms_r1": 293.4,
+   "paper_decode_ms": 419.2,
+   "sim_prefill_ms": 249.301,
+   "sim_decode_ms": 473.801,
+   "ratio_prefill_r1": 0.8496977206239604,
+   "ratio_decode": 1.1302514582320489
+  },
+  {
+   "chart": "left",
+   "in_len": 100.0,
+   "out_len": 100.0,
+   "paper_prefill_ms_r1": 308.4,
+   "paper_decode_ms": 868.3,
+   "sim_prefill_ms": 249.301,
+   "sim_decode_ms": 982.548,
+   "ratio_prefill_r1": 0.8083700104768806,
+   "ratio_decode": 1.131576983992113
+  },
+  {
+   "chart": "left",
+   "in_len": 100.0,
+   "out_len": 200.0,
+   "paper_prefill_ms_r1": 308.4,
+   "paper_decode_ms": 1826.3,
+   "sim_prefill_ms": 249.301,
+   "sim_decode_ms": 2203.088,
+   "ratio_prefill_r1": 0.8083700104768806,
+   "ratio_decode": 1.2063122961402983
+  },
+  {
+   "chart": "left",
+   "in_len": 100.0,
+   "out_len": 400.0,
+   "paper_prefill_ms_r1": 293.4,
+   "paper_decode_ms": 4011.9,
+   "sim_prefill_ms": 249.301,
+   "sim_decode_ms": 4823.178,
+   "ratio_prefill_r1": 0.8496977206239604,
+   "ratio_decode": 1.202217948262455
+  },
+  {
+   "chart": "right",
+   "in_len": 25.0,
+   "out_len": 100.0,
+   "paper_prefill_ms_r1": 95.8,
+   "paper_decode_ms": 853.3,
+   "sim_prefill_ms": 66.664,
+   "sim_decode_ms": 944.634,
+   "ratio_prefill_r1": 0.6958680483840965,
+   "ratio_decode": 1.1070364597537565
+  },
+  {
+   "chart": "right",
+   "in_len": 50.0,
+   "out_len": 100.0,
+   "paper_prefill_ms_r1": 155.7,
+   "paper_decode_ms": 868.3,
+   "sim_prefill_ms": 126.855,
+   "sim_decode_ms": 957.272,
+   "ratio_prefill_r1": 0.8147423547933185,
+   "ratio_decode": 1.1024671647342008
+  },
+  {
+   "chart": "right",
+   "in_len": 100.0,
+   "out_len": 100.0,
+   "paper_prefill_ms_r1": 297.9,
+   "paper_decode_ms": 883.2,
+   "sim_prefill_ms": 249.301,
+   "sim_decode_ms": 982.548,
+   "ratio_prefill_r1": 0.8368624076235985,
+   "ratio_decode": 1.112486747283007
+  },
+  {
+   "chart": "right",
+   "in_len": 200.0,
+   "out_len": 100.0,
+   "paper_prefill_ms_r1": 589.8,
+   "paper_decode_ms": 928.1,
+   "sim_prefill_ms": 499.554,
+   "sim_decode_ms": 1096.009,
+   "ratio_prefill_r1": 0.846988885616456,
+   "ratio_decode": 1.1809165778123547
+  },
+  {
+   "chart": "right",
+   "in_len": 400.0,
+   "out_len": 100.0,
+   "paper_prefill_ms_r1": 1218.6,
+   "paper_decode_ms": 988.0,
+   "sim_prefill_ms": 1017.126,
+   "sim_decode_ms": 1196.728,
+   "ratio_prefill_r1": 0.834667623616029,
+   "ratio_decode": 1.2112635852708191
+  }
+ ],
+ "model": "PE (fixed engine)",
+ "tolerance": "post-hoc 2x band set by the user"
+}

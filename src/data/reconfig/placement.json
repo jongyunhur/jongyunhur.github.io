@@ -1,0 +1,54 @@
+{
+ "labels": [
+  "MME0 PE blocks",
+  "MME1 PE blocks",
+  "fabric links / boundary registers"
+ ],
+ "designs": {
+  "fixed": {
+   "def_file": "results/2026-11-30/asic4_hold_a0_20261130_162849/rerun/asic/b4_baseline/final.def",
+   "def_sha256": "93afb7eb73ccd97b000d3f6328479c70d09978ae041021e4c90c2edbdabb5ce1",
+   "die_um": [
+    587.86,
+    587.86
+   ],
+   "px_per_um": 1.6,
+   "counts": {
+    "MME0 PE blocks": 4144,
+    "MME1 PE blocks": 4088,
+    "fabric links / boundary registers": 4
+   },
+   "other_cells": 91178
+  },
+  "comb": {
+   "def_file": "results/2026-11-30/asic4_hold_a0_20261130_162849/rerun/asic/b4_fabric_comb/final.def",
+   "def_sha256": "78a9a357dd1b154a3d1aec66354ec03a7bdd8ca4bec3bf872544cc3158f02a7f",
+   "die_um": [
+    622.54,
+    622.54
+   ],
+   "px_per_um": 1.6,
+   "counts": {
+    "MME0 PE blocks": 4265,
+    "MME1 PE blocks": 4368,
+    "fabric links / boundary registers": 609
+   },
+   "other_cells": 99036
+  },
+  "regb": {
+   "def_file": "results/2026-11-30/asic4_hold_a0_20261130_162849/rerun/asic/b4_fabric_reg_boundary/final.def",
+   "def_sha256": "46fa4290c0e7a6da4cad2d9ee3a3659e16c872fd7a40f7d60a798dee419a3d7c",
+   "die_um": [
+    626.02,
+    626.02
+   ],
+   "px_per_um": 1.6,
+   "counts": {
+    "MME0 PE blocks": 4448,
+    "MME1 PE blocks": 4608,
+    "fabric links / boundary registers": 611
+   },
+   "other_cells": 100717
+  }
+ }
+}
