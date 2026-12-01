@@ -1,0 +1,17 @@
+{% assign projects = site.projects | sort: 'importance' %}
+<ul class="entry-list">
+  {% for project in projects %}
+    <li class="entry">
+      <div class="entry-header">
+        <h3 class="entry-title"><a class="entry-link" href="{{ project.url | relative_url }}">{{ project.title | escape }}</a></h3>
+        {% if project.period %}
+          <span class="entry-date">{{ project.period | escape }}</span>
+        {% endif %}
+      </div>
+      {% if project.role %}
+        <p class="entry-subtitle">{{ project.role | escape }}</p>
+      {% endif %}
+      <p class="entry-description">{{ project.description | escape }}</p>
+    </li>
+  {% endfor %}
+</ul>

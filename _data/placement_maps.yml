@@ -1,0 +1,17 @@
+# Placement maps of the routed B=4 single-cycle designs (rendered from the DEF files by tools/plot_placement.py
+# in the research repository). scale = die width relative to the largest die, so all three share one scale.
+- name: Fixed
+  die: 588
+  scale: 93.9
+  light: /assets/img/projects/reconfig-systolic/fixed-light.webp
+  dark: /assets/img/projects/reconfig-systolic/fixed-dark.webp
+- name: Plain wires
+  die: 623
+  scale: 99.4
+  light: /assets/img/projects/reconfig-systolic/comb-light.webp
+  dark: /assets/img/projects/reconfig-systolic/comb-dark.webp
+- name: Boundary registers
+  die: 626
+  scale: 100
+  light: /assets/img/projects/reconfig-systolic/regb-light.webp
+  dark: /assets/img/projects/reconfig-systolic/regb-dark.webp

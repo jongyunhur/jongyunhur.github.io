@@ -2,13 +2,16 @@
 layout: default
 ---
 <article class="prose">
+  {% if page.collection == 'projects' %}
+    <p class="back-link"><a href="{{ '/' | relative_url }}#projects">← All projects</a></p>
+  {% endif %}
   <header class="page-heading">
     <h1>{{ page.title | escape }}</h1>
     {% if page.description %}
       <p>{{ page.description | escape }}</p>
     {% endif %}
     {% if page.period %}
-      <p class="entry-date">{{ page.period | escape }}</p>
+      <p class="entry-date">{{ page.period | escape }}{% if page.role %} · {{ page.role | escape }}{% endif %}</p>
     {% endif %}
   </header>
   {{ content }}

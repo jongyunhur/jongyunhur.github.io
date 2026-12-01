@@ -3,7 +3,8 @@ layout: page
 title: Comparing Spinlocks and Ticket Locks on ARMv8
 description: A Pthreads benchmark of lock correctness, fairness, and throughput under contention.
 period: Oct – Dec 2023
-importance: 1
+role: Team project
+importance: 2
 ---
 
 In this team project, we implemented a spinlock and a ticket lock using the ARMv8 `LDAXR` and `STLXR` instructions. We used shared-array tests to validate both implementations under multithreaded contention.

@@ -36,6 +36,11 @@ nav_order: 1
   {% include profile-publications.liquid publications=profile.publications %}
 </section>
 
+<section class="profile-section" id="projects" aria-labelledby="projects-title">
+  <h2 id="projects-title">Projects</h2>
+  {% include project-list.liquid %}
+</section>
+
 <section class="profile-section" id="experience" aria-labelledby="experience-title">
   <h2 id="experience-title">Experience</h2>
   {% include profile-entries.liquid entries=profile.experience %}

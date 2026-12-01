@@ -36,6 +36,7 @@
             <a href="{{ link_path | relative_url }}"{% if page_path == link_path %} aria-current="page"{% elsif section != '/' and prefix == section %} aria-current="location"{% endif %}>{{ link.title | escape }}</a>
             {% if link_path == '/' %}
               <a href="{{ '/' | relative_url }}#publications">Publications</a>
+              <a href="{{ '/' | relative_url }}#projects">Projects</a>
               <a href="{{ '/' | relative_url }}#awards">Awards</a>
             {% endif %}
           {% endfor %}
