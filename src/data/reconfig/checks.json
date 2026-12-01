@@ -1,0 +1,25 @@
+{
+ "rtl_vs_model": "RTL outputs (cycle, port, value) equal the C++ register model: 7 configurations x link variants x B=2,3; int8, BF16, pipelined MAC",
+ "stall_crosscheck": {
+  "cases": 600,
+  "collisions": 0,
+  "mismatches": 0,
+  "legacy_collisions": 2,
+  "legacy_mismatches": 11
+ },
+ "x1": {
+  "cases": 480,
+  "max_rel_diff": 0.0
+ },
+ "validation_criteria": {
+  "V0": true,
+  "V1": true,
+  "V2": true,
+  "V3": true,
+  "V4": true
+ },
+ "negative_controls": {
+  "drc": true,
+  "lvs": true
+ }
+}

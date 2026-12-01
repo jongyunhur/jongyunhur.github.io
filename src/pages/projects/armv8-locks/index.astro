@@ -1,0 +1,12 @@
+---
+import Base from '../../../layouts/Base.astro';
+---
+<Base title="Comparing Spinlocks and Ticket Locks on ARMv8" description="A Pthreads benchmark of lock correctness, fairness, and throughput under contention.">
+  <article class="narrow page-heading">
+    <p class="eyebrow">Oct – Dec 2023 · Team project</p>
+    <h1>Comparing Spinlocks and Ticket Locks on ARMv8</h1>
+    <p class="muted">A Pthreads benchmark of lock correctness, fairness, and throughput under contention.</p>
+    <p>In this team project, we implemented a spinlock and a ticket lock using the ARMv8 <code>LDAXR</code> and <code>STLXR</code> instructions. We used shared-array tests to validate both implementations under multithreaded contention.</p>
+    <p>We built a Pthreads benchmark to measure runtime and throughput at different thread counts. We then compared how the two locks trade off fairness and scalability as contention increases.</p>
+  </article>
+</Base>

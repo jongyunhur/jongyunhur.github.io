@@ -1,0 +1,108 @@
+---
+// Section 4: geometry map (paper Fig. 7a) and Llama latency ratios (paper Fig. 12b).
+import { T, type Lang } from '../../i18n/reconfig';
+import { facts } from '../../lib/reconfigFacts';
+import fig12b from '../../data/reconfig/fig12b.json';
+const { lang } = Astro.props as { lang: Lang };
+const t = T[lang].s4;
+const labels = { prefill: t.prefill, decode: t.decode, band: t.band, lang };
+---
+<div class="paper" data-labels={JSON.stringify(labels)}>
+  <figure class="card pc">
+    <figcaption><b>{t.mapTitle}</b></figcaption>
+    <svg class="map" role="img" aria-label={t.mapTitle}></svg>
+    <p class="muted small">{t.mapNote(facts)}</p>
+  </figure>
+  <figure class="card pc">
+    <figcaption><b>{t.latTitle}</b></figcaption>
+    <div class="legend small"><span><i class="dot p"></i>{t.prefill}</span><span><i class="dot d"></i>{t.decode}</span><span><i class="bandsw"></i>{t.band}</span></div>
+    <svg class="lat" role="img" aria-label={t.latTitle}></svg>
+    <p class="muted small">{t.latNote(facts)}</p>
+    <details class="small"><summary>Data</summary>
+      <table>
+        <thead><tr><th>in / out</th><th>{t.prefill} sim/paper</th><th>{t.decode} sim/paper</th></tr></thead>
+        <tbody>{fig12b.points.map((p) => <tr><td>{p.in_len} / {p.out_len}</td><td>{p.ratio_prefill_r1.toFixed(3)}</td><td>{p.ratio_decode.toFixed(3)}</td></tr>)}</tbody>
+      </table>
+    </details>
+  </figure>
+</div>
+
+<style>
+  .paper { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .pc { margin: 0; padding: 18px; }
+  figcaption { margin-bottom: 8px; }
+  svg { width: 100%; display: block; }
+  .map { height: 330px; } .lat { height: 300px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; color: var(--text-2); margin-bottom: 4px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .dot { width: 10px; height: 10px; display: inline-block; }
+  .dot.p { background: var(--series-1); border-radius: 50%; } .dot.d { background: var(--series-2); border-radius: 2px; }
+  .bandsw { width: 18px; height: 10px; background: var(--accent-soft); border: 1px solid var(--border); display: inline-block; }
+  table { border-collapse: collapse; width: 100%; margin-top: 8px; font-family: var(--mono); }
+  th, td { text-align: right; padding: 3px 6px; border-bottom: 1px solid var(--border); } th:first-child, td:first-child { text-align: left; }
+  @media (max-width: 860px) { .paper { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  import * as d3 from 'd3';
+  import fig7a from '../../data/reconfig/fig7a.json';
+  import fig12b from '../../data/reconfig/fig12b.json';
+  import { cssVar, showTip, hideTip, onThemeOrResize } from '../../lib/tooltip';
+
+  for (const root of document.querySelectorAll<HTMLElement>('.paper')) {
+    const L = JSON.parse(root.dataset.labels!);
+    const map = root.querySelector<SVGSVGElement>('.map')!;
+    const lat = root.querySelector<SVGSVGElement>('.lat')!;
+    const drawMap = () => {
+      const svg = d3.select(map); svg.selectAll('*').remove();
+      const W = map.clientWidth, H = 330, m = { l: 46, r: 8, t: 8, b: 40 };
+      const Ms = [...new Set(fig7a.points.map((p) => p.M))].sort((a, b) => a - b);
+      const Ns = [...new Set(fig7a.points.map((p) => p.N))].sort((a, b) => a - b);
+      const x = d3.scaleBand<number>().domain(Ns).range([m.l, W - m.r]).padding(0.08);
+      const y = d3.scaleBand<number>().domain(Ms).range([m.t, H - m.b]).padding(0.08);
+      const g = svg.append('g');
+      for (const p of fig7a.points) {
+        const [gw, gh] = p.sim.split('|')[0].split('x').map(Number);
+        const cx = x(p.N)! + x.bandwidth() / 2, cy = y(p.M)! + y.bandwidth() / 2;
+        const s = (Math.min(x.bandwidth(), y.bandwidth()) * 0.78) / Math.max(gw, gh);
+        g.append('rect').attr('x', x(p.N)!).attr('y', y(p.M)!).attr('width', x.bandwidth()).attr('height', y.bandwidth()).attr('rx', 4).attr('fill', cssVar('--surface-2'))
+          .on('mousemove', (e) => showTip(`M=${p.M}, N=${p.N}<br>paper: <b>${p.paper}</b><br>simulator: <b>${p.sim}</b><br>${p.match ? '✓ match' : '✗ differs'}`, e.clientX, e.clientY))
+          .on('mouseleave', hideTip);
+        g.append('rect').attr('x', cx - (gw * s) / 2).attr('y', cy - (gh * s) / 2).attr('width', gw * s).attr('height', gh * s).attr('rx', 2)
+          .attr('fill', p.match ? cssVar('--series-1') : cssVar('--critical')).attr('pointer-events', 'none');
+      }
+      const ax = (sel: d3.Selection<SVGGElement, unknown, null, undefined>) => sel.call((a) => a.select('.domain').remove()).selectAll('text').attr('fill', cssVar('--text-3')).attr('font-size', 10);
+      svg.append('g').attr('transform', `translate(0,${H - m.b + 2})`).call(d3.axisBottom(x).tickSize(0).tickValues(Ns.filter((_, i) => i % 2 === 0))).call(ax);
+      svg.append('g').attr('transform', `translate(${m.l - 2},0)`).call(d3.axisLeft(y).tickSize(0).tickValues(Ms.filter((_, i) => i % 2 === 0))).call(ax);
+      svg.append('text').attr('x', (m.l + W) / 2).attr('y', H - 6).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', cssVar('--text-2')).text('N');
+      svg.append('text').attr('x', 10).attr('y', (m.t + H - m.b) / 2).attr('font-size', 11).attr('fill', cssVar('--text-2')).text('M');
+    };
+    const drawLat = () => {
+      const svg = d3.select(lat); svg.selectAll('*').remove();
+      const W = lat.clientWidth, H = 300, m = { l: 40, r: 12, t: 12, b: 56 };
+      const pts = fig12b.points.map((p, i) => ({ ...p, key: i, label: `${p.in_len}/${p.out_len}` }));
+      const x = d3.scaleBand<number>().domain(pts.map((p) => p.key)).range([m.l, W - m.r]).padding(0.3);
+      const y = d3.scaleLog().domain([0.4, 2.5]).range([H - m.b, m.t]);
+      svg.append('rect').attr('x', m.l).attr('width', W - m.l - m.r).attr('y', y(2)).attr('height', y(0.5) - y(2)).attr('fill', cssVar('--accent-soft'));
+      for (const v of [0.5, 1, 2]) {
+        svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(v)).attr('y2', y(v)).attr('stroke', v === 1 ? cssVar('--text-3') : cssVar('--grid')).attr('stroke-dasharray', v === 1 ? '' : '3 3');
+        svg.append('text').attr('x', m.l - 6).attr('y', y(v) + 4).attr('text-anchor', 'end').attr('font-size', 10).attr('fill', cssVar('--text-3')).text(`${v}×`);
+      }
+      const half = pts.findIndex((p) => p.chart === 'right');
+      if (half > 0) svg.append('line').attr('x1', (x(half - 1)! + x(half)! + x.bandwidth()) / 2).attr('x2', (x(half - 1)! + x(half)! + x.bandwidth()) / 2).attr('y1', m.t).attr('y2', H - m.b + 30).attr('stroke', cssVar('--border'));
+      for (const p of pts) {
+        const cx = x(p.key)! + x.bandwidth() / 2;
+        const tip = (e: MouseEvent) => showTip(`input ${p.in_len} / output ${p.out_len} tokens<br>${L.prefill}: sim ${p.sim_prefill_ms.toFixed(1)} ms, paper ${p.paper_prefill_ms_r1.toFixed(1)} ms → <b>${p.ratio_prefill_r1.toFixed(2)}×</b><br>${L.decode}: sim ${p.sim_decode_ms.toFixed(1)} ms, paper ${p.paper_decode_ms.toFixed(1)} ms → <b>${p.ratio_decode.toFixed(2)}×</b>`, e.clientX, e.clientY);
+        svg.append('rect').attr('x', x(p.key)!).attr('width', x.bandwidth()).attr('y', m.t).attr('height', H - m.b - m.t).attr('fill', 'transparent').on('mousemove', tip).on('mouseleave', hideTip);
+        svg.append('circle').attr('cx', cx - 4).attr('cy', y(p.ratio_prefill_r1)).attr('r', 5).attr('fill', cssVar('--series-1')).attr('stroke', cssVar('--surface')).attr('stroke-width', 2).attr('pointer-events', 'none');
+        svg.append('rect').attr('x', cx + 4 - 5).attr('y', y(p.ratio_decode) - 5).attr('width', 10).attr('height', 10).attr('rx', 2).attr('fill', cssVar('--series-2')).attr('stroke', cssVar('--surface')).attr('stroke-width', 2).attr('pointer-events', 'none');
+        svg.append('text').attr('x', cx).attr('y', H - m.b + 16).attr('text-anchor', 'middle').attr('font-size', 9.5).attr('fill', cssVar('--text-3')).text(p.label);
+      }
+      const lab = L.lang === 'ko' ? ['입력 100, 출력 변화', '출력 100, 입력 변화'] : ['input 100, output varies', 'output 100, input varies'];
+      svg.append('text').attr('x', (m.l + (half > 0 ? x(half)! : W)) / 2).attr('y', H - 12).attr('text-anchor', 'middle').attr('font-size', 10.5).attr('fill', cssVar('--text-2')).text(lab[0]);
+      if (half > 0) svg.append('text').attr('x', (x(half)! + W - m.r) / 2).attr('y', H - 12).attr('text-anchor', 'middle').attr('font-size', 10.5).attr('fill', cssVar('--text-2')).text(lab[1]);
+    };
+    onThemeOrResize(map, drawMap);
+    onThemeOrResize(lat, drawLat);
+  }
+</script>

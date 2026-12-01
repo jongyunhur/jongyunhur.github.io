@@ -1,0 +1,83 @@
+---
+import '../styles/global.css';
+import { url } from '../lib/url';
+import profile from '../data/profile.json';
+
+interface Props {
+  title: string;
+  description?: string;
+  lang?: 'en' | 'ko';
+  alternate?: { lang: 'en' | 'ko'; href: string };
+  image?: string;
+}
+const { title, description = 'Jongyun Hur — computer architecture and hardware–software co-design.', lang = 'en', alternate, image } = Astro.props;
+const fullTitle = title === 'About' ? 'Jongyun Hur' : `${title} · Jongyun Hur`;
+const path = Astro.url.pathname;
+const nav = [
+  { href: url('/'), label: 'About', match: (p: string) => p === url('/') },
+  { href: url('/projects/'), label: 'Projects', match: (p: string) => p.startsWith(url('/projects/')) || p.includes('/projects/') },
+  { href: url('/cv/'), label: 'CV', match: (p: string) => p.startsWith(url('/cv/')) },
+];
+const canonical = new URL(path, Astro.site);
+const isNotFound = /\/404(\.html|\/)?$/.test(path);
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {!isNotFound && <link rel="canonical" href={canonical} />}
+    {alternate && <link rel="alternate" hreflang={alternate.lang} href={new URL(alternate.href, Astro.site)} />}
+    <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    {image && <meta property="og:image" content={new URL(image, Astro.site)} />}
+    <meta name="theme-color" content="#214b81" />
+    <script is:inline>
+      try {
+        const t = localStorage.getItem('theme');
+        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="container inner">
+        <a class="brand" href={url('/')} aria-label="Jongyun Hur — home"><img src={url('/favicon.svg')} alt="" width="28" height="28" /><span>Jongyun Hur</span></a>
+        <nav class="nav" aria-label="Main">
+          {nav.map((n) => <a href={n.href} aria-current={n.match(path) ? 'page' : undefined}>{n.label}</a>)}
+          <button class="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg>
+          </button>
+        </nav>
+      </div>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="container inner">
+        <span>© {new Date().getFullYear()} Jongyun Hur</span>
+        <span><a href={profile.github}>GitHub</a> · <a href={profile.linkedin}>LinkedIn</a> · <a href={`mailto:${profile.email}`}>Email</a></span>
+      </div>
+    </footer>
+    <script>
+      const btn = document.querySelector<HTMLButtonElement>('.theme-toggle');
+      btn?.addEventListener('click', () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme
+          ? root.dataset.theme === 'dark'
+          : window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const next = dark ? 'light' : 'dark';
+        root.dataset.theme = next;
+        try { localStorage.setItem('theme', next); } catch (e) {}
+        window.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,109 @@
+---
+// Section 5: speed-up of the reshapeable set over the fixed 2 x 256x256 engine vs effective memory bandwidth.
+import dse from '../../data/reconfig/dse_bw.json';
+import { T, type Lang } from '../../i18n/reconfig';
+const { lang } = Astro.props as { lang: Lang };
+const t = T[lang].s5;
+const labels = { wl: t.wl, refs: t.refs, y: t.yLabel, x: t.xLabel };
+const defaults = ['llama8B_decode_b1', 'llama8B_prefill_b8', 'dlrm_RM2_b4096'];
+---
+<div class="bw card" data-labels={JSON.stringify(labels)}>
+  <div class="chips" role="group" aria-label={t.choose}>
+    <span class="muted small">{t.choose}</span>
+    {dse.workloads.map((w, i) => (
+      <button type="button" class="chipbtn" data-wl={w} data-slot={i + 1} aria-pressed={defaults.includes(w) ? 'true' : 'false'}>
+        <i style={`background: var(--c${i + 1})`}></i>{t.wl[w] ?? w}
+      </button>
+    ))}
+  </div>
+  <svg role="img" aria-label={`${t.yLabel} / ${t.xLabel}`}></svg>
+  <p class="muted small">{t.note}</p>
+  <details class="small"><summary>Data</summary><div class="tbl"></div></details>
+</div>
+
+<style>
+  .bw { padding: 20px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 10px; }
+  .chipbtn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--text-2);
+    border-radius: 999px; padding: 0.3rem 0.7rem; font: 600 0.82rem var(--font); cursor: pointer; }
+  .chipbtn i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; opacity: 0.35; }
+  .chipbtn[aria-pressed="true"] { color: var(--text); border-color: var(--text-3); }
+  .chipbtn[aria-pressed="true"] i { opacity: 1; }
+  svg { width: 100%; height: 360px; display: block; }
+  :global(.bw table) { border-collapse: collapse; width: 100%; font-family: var(--mono); margin-top: 8px; }
+  :global(.bw th), :global(.bw td) { text-align: right; padding: 3px 6px; border-bottom: 1px solid var(--border); }
+</style>
+
+<script>
+  import * as d3 from 'd3';
+  import dse from '../../data/reconfig/dse_bw.json';
+  import { cssVar, showTip, hideTip, onThemeOrResize } from '../../lib/tooltip';
+  type S = Record<string, Record<string, [number, number][]>>;
+  const series = dse.series as unknown as S;
+  const gainOf = (w: string) => {
+    const fx = series[w]['nonconfig 2x256x256'], pa = series[w]['paper set'];
+    return pa.map(([bw, t], i) => [bw, fx[i][1] / t] as [number, number]);
+  };
+  for (const root of document.querySelectorAll<HTMLElement>('.bw')) {
+    const L = JSON.parse(root.dataset.labels!);
+    const svgEl = root.querySelector<SVGSVGElement>('svg')!;
+    const selected = () => [...root.querySelectorAll<HTMLButtonElement>('.chipbtn[aria-pressed="true"]')].map((b) => ({ w: b.dataset.wl!, slot: b.dataset.slot! }));
+    const draw = () => {
+      const svg = d3.select(svgEl); svg.selectAll('*').remove();
+      const W = svgEl.clientWidth, H = 360, m = { l: 48, r: W < 560 ? 16 : 160, t: 26, b: 44 };
+      const sel = selected();
+      const all = sel.flatMap((s) => gainOf(s.w).map((d) => d[1]));
+      const x = d3.scaleLog().domain([0.1, 5]).range([m.l, W - m.r]);
+      const y = d3.scaleLinear().domain([Math.min(0.95, d3.min(all) ?? 1), Math.max(1.5, (d3.max(all) ?? 1) * 1.08)]).nice().range([H - m.b, m.t]);
+      for (const v of y.ticks(5)) {
+        svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(v)).attr('y2', y(v)).attr('stroke', v === 1 ? cssVar('--text-3') : cssVar('--grid'));
+        svg.append('text').attr('x', m.l - 6).attr('y', y(v) + 4).attr('text-anchor', 'end').attr('font-size', 10).attr('fill', cssVar('--text-3')).text(`${v}×`);
+      }
+      for (const v of [0.1, 0.2, 0.5, 1, 2, 5]) svg.append('text').attr('x', x(v)).attr('y', H - m.b + 16).attr('text-anchor', 'middle').attr('font-size', 10).attr('fill', cssVar('--text-3')).text(String(v));
+      svg.append('text').attr('x', (m.l + W - m.r) / 2).attr('y', H - 6).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', cssVar('--text-2')).text(L.x);
+      svg.append('text').attr('x', m.l).attr('y', 12).attr('font-size', 11).attr('fill', cssVar('--text-2')).text(L.y);
+      for (const [ref, r] of Object.entries(dse.refs as Record<string, { eff_bw_tbps: number }>)) {
+        svg.append('line').attr('x1', x(r.eff_bw_tbps)).attr('x2', x(r.eff_bw_tbps)).attr('y1', m.t).attr('y2', H - m.b).attr('stroke', cssVar('--text-3')).attr('stroke-dasharray', '4 4');
+        svg.append('text').attr('x', x(r.eff_bw_tbps) + 3).attr('y', m.t + 10).attr('font-size', 10).attr('fill', cssVar('--text-2')).text(L.refs[ref] ?? ref);
+      }
+      const line = d3.line<[number, number]>().x((d) => x(d[0])).y((d) => y(d[1]));
+      const ends: { y: number; text: string; color: string }[] = [];
+      for (const s of sel) {
+        const d = gainOf(s.w), color = cssVar(`--c${s.slot}`);
+        svg.append('path').attr('d', line(d)!).attr('fill', 'none').attr('stroke', color).attr('stroke-width', 2);
+        const last = d[d.length - 1];
+        ends.push({ y: y(last[1]), text: L.wl[s.w] ?? s.w, color });
+      }
+      ends.sort((a, b) => a.y - b.y);
+      for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 14) ends[i].y = ends[i - 1].y + 14;
+      if (W >= 560) for (const e of ends) {
+        svg.append('circle').attr('cx', W - m.r + 6).attr('cy', e.y).attr('r', 3.5).attr('fill', e.color);
+        svg.append('text').attr('x', W - m.r + 14).attr('y', e.y + 4).attr('font-size', 10.5).attr('fill', cssVar('--text-2')).text(e.text.length > 26 ? e.text.slice(0, 25) + '…' : e.text);
+      }
+      const cross = svg.append('line').attr('y1', m.t).attr('y2', H - m.b).attr('stroke', cssVar('--text-3')).attr('opacity', 0);
+      svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).attr('fill', 'transparent')
+        .on('mousemove', (ev: MouseEvent) => {
+          const [px] = d3.pointer(ev);
+          const bws = gainOf(sel[0]?.w ?? dse.workloads[0]).map((d) => d[0]);
+          const bw = bws.reduce((a, b) => (Math.abs(x(b) - px) < Math.abs(x(a) - px) ? b : a));
+          cross.attr('x1', x(bw)).attr('x2', x(bw)).attr('opacity', 0.6);
+          showTip(`<b>${bw.toFixed(2)} TB/s</b><br>` + sel.map((s) => `${L.wl[s.w] ?? s.w}: <b>${gainOf(s.w).find((d) => d[0] === bw)![1].toFixed(2)}×</b>`).join('<br>'), ev.clientX, ev.clientY);
+        })
+        .on('mouseleave', () => { cross.attr('opacity', 0); hideTip(); });
+      const tbl = root.querySelector('.tbl')!;
+      const bws = gainOf(dse.workloads[0]).map((d) => d[0]);
+      tbl.innerHTML = `<table><thead><tr><th>TB/s</th>${sel.map((s) => `<th>${L.wl[s.w] ?? s.w}</th>`).join('')}</tr></thead><tbody>${bws
+        .map((bw, i) => `<tr><td>${bw.toFixed(2)}</td>${sel.map((s) => `<td>${gainOf(s.w)[i][1].toFixed(3)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+    };
+    root.querySelectorAll<HTMLButtonElement>('.chipbtn').forEach((b) =>
+      b.addEventListener('click', () => {
+        const on = b.getAttribute('aria-pressed') === 'true';
+        if (!on && selected().length >= 3) return;
+        if (on && selected().length <= 1) return;
+        b.setAttribute('aria-pressed', String(!on));
+        draw();
+      }),
+    );
+    onThemeOrResize(svgEl, draw);
+  }
+</script>
