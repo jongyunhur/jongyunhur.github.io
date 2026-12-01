@@ -12,10 +12,11 @@ kramdown:
 # Pages live in _pages/ (Jekyll skips underscore folders unless included).
 include: ["_pages"]
 
-# Project write-ups are kept as source but not published yet.
+# Project write-ups: listed on the home page (#projects), one page each under /projects/<name>/.
 collections:
   projects:
-    output: false
+    output: true
+    permalink: /projects/:name/
 
 plugins:
   - jekyll-sitemap

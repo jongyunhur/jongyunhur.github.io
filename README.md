@@ -8,6 +8,7 @@ A small Jekyll site with a hand-written layout and stylesheet. It uses no theme 
 |---|---|
 | About (`/`) | `_pages/about.md` |
 | CV (`/cv/`, PDF at `/assets/pdf/cv.pdf`) | `_pages/cv.md`, `assets/pdf/cv.pdf` |
+| Projects (home page `#projects`, one page each at `/projects/<name>/`) | `_projects/*.md` |
 | 404 | `_pages/404.md` |
 
 ## Where things are
@@ -16,7 +17,8 @@ A small Jekyll site with a hand-written layout and stylesheet. It uses no theme 
 - `_layouts/default.liquid` is the page frame: header, navigation, dark-mode toggle and footer. `_layouts/page.liquid` is used for simple pages.
 - `assets/css/profile.css` is the only stylesheet. It defines light and dark colour tokens.
 - `_cv/cv.tex` is the LaTeX source of the CV PDF.
-- `_projects/` holds project write-ups that are not published yet (`output: false` in `_config.yml`).
+- `_projects/*.md` hold the project pages. `importance` sets their order on the home page, and `_includes/project-list.liquid` renders the list.
+- `_data/placement_maps.yml` lists the layout images used on the reconfigurable-array project page.
 
 ## Build locally
 
