@@ -45,3 +45,5 @@ nav_order: 1
   <h2 id="awards-title">Awards</h2>
   {% include profile-entries.liquid entries=profile.awards %}
 </section>
+
+{% include visitor-map.liquid %}

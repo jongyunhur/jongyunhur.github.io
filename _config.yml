@@ -5,6 +5,9 @@ lang: en
 url: https://jongyunhur.github.io
 baseurl: ""
 
+# MapMyVisitors widget key (the d= value in its embed code). Leave empty to hide the map.
+visitor_map_key: LP5Iz9tJZ6lkK-efXVzxkzEwCFuw3G3ljKgTrgFkiEk
+
 markdown: kramdown
 kramdown:
   input: GFM

@@ -316,6 +316,8 @@ h1 {
 .prose code { overflow-wrap: anywhere; }
 .prose pre { overflow-x: auto; padding: 1rem; background: var(--accent-soft); }
 
+.visitor-map { max-width: 36rem; margin-inline: auto; }
+
 .site-footer { border-top: 1px solid var(--line); background: var(--surface); }
 .footer-inner { min-height: 3.5rem; color: var(--muted); font-size: 0.875rem; }
 .footer-links { display: flex; gap: 1rem; }

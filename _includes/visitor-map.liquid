@@ -1,0 +1,9 @@
+{% comment %} MapMyVisitors widget. Shown only when visitor_map_key is set in _config.yml. {% endcomment %}
+{% if site.visitor_map_key %}
+<section class="profile-section" id="visitors" aria-labelledby="visitors-title">
+  <h2 id="visitors-title">Visitors</h2>
+  <div class="visitor-map">
+    <script id="mapmyvisitors" async src="https://mapmyvisitors.com/map.js?cl=c3ccd7&amp;co=172538&amp;ct=ffffff&amp;w=a&amp;t=tt&amp;d={{ site.visitor_map_key | url_encode }}"></script>
+  </div>
+</section>
+{% endif %}
